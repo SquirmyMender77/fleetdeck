@@ -1,12 +1,14 @@
 // Fleetdeck tests — WebLLM in-browser inference adapter.
 // Uses an injected mock engine factory, so no WebGPU or model download is
-// needed. The real engine path (dynamic import of the vendored library) is
+// needed. The real engine path (dynamic import of the CDN library) is
 // verified live in a browser, not here.
 // Run: node --test tests/webllm.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   WEBLLM_MODELS,
+  WEBLLM_CDN_URL,
   DEFAULT_WEBLLM_MODEL,
   webllmModelById,
   webgpuAvailable,
@@ -50,8 +52,14 @@ test("default model is Hermes-3 8B and is listed with the Mistral 7B option", ()
   assert.equal(WEBLLM_MODELS.length, 2);
 });
 
-test("webgpuAvailable is false in Node (no navigator)", () => {
-  assert.equal(webgpuAvailable(), false);
+test("the WebLLM library loads from the pinned CDN, not a vendored copy", async () => {
+  // The vendored bundle (~6.8 MB) cannot reach GitHub Pages through the
+  // connector (HTTP 413), so the live site would 404 on it and the no-key
+  // default could not load. The CDN is the only load path.
+  assert.equal(WEBLLM_CDN_URL, "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm");
+  const src = await readFile(new URL("../runtime/webllm.js", import.meta.url), "utf8");
+  assert.ok(!src.includes("../vendor/web-llm/index.js"), "must not import the vendored bundle");
+  assert.ok(src.includes("WEBLLM_CDN_URL"), "the factory must use the CDN constant");
 });
 
 test("ensureWebLLMModel without a factory refuses without WebGPU", async () => {

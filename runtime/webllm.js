@@ -15,9 +15,16 @@
 // it can be added to WEBLLM_MODELS and the fallback below will stop being
 // needed for it.
 //
-// The WebLLM library is vendored at ../vendor/web-llm/index.js (pinned
-// @mlc-ai/web-llm 0.2.89, Apache 2.0) and is loaded lazily — only when the
-// WebLLM provider is actually used — so the deck renders fast on first load.
+// The WebLLM library is loaded from the jsDelivr CDN (pinned
+// @mlc-ai/web-llm 0.2.89, Apache 2.0), NOT vendored: the bundled library is
+// ~6.8 MB and the GitHub connector's push_files call rejects it with HTTP
+// 413, so a vendored copy cannot reach the live Pages site (it 404s there
+// and the no-key default silently cannot load). The CDN bundle is the same
+// lib/index.js, bundled as ESM by jsDelivr, and it is fetched lazily — only
+// when the WebLLM provider is actually used — so the deck renders fast on
+// first load. A local vendor/web-llm/index.js copy may still exist in the
+// workspace for offline reference, but the live site does not depend on it
+// and it must NOT be included in a connector snapshot push.
 //
 // This module never touches window/navigator at import time, so Node tests
 // can import it with an injected engine factory (see __setEngineFactory).
@@ -57,7 +64,7 @@ function reportProgress(report) {
 }
 
 // Engine factory, injectable for tests. The real one dynamically imports the
-// vendored library and creates the engine with a progress callback.
+// CDN library and creates the engine with a progress callback.
 let engineFactory = null;
 export function __setEngineFactoryForTests(fn) { engineFactory = fn; }
 export function __resetEngineForTests() {
@@ -66,8 +73,13 @@ export function __resetEngineForTests() {
   loadedModelId = null;
 }
 
+// The WebLLM library, pinned to the version the models were verified
+// against. Loaded from the jsDelivr CDN — see the header note for why it
+// is not vendored. Exported for tests and for the live smoke check.
+export const WEBLLM_CDN_URL = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
+
 async function defaultEngineFactory(modelId) {
-  const webllm = await import("../vendor/web-llm/index.js");
+  const webllm = await import(WEBLLM_CDN_URL);
   return webllm.CreateMLCEngine(modelId, {
     initProgressCallback: (r) => reportProgress({ progress: r.progress, text: r.text }),
   });
