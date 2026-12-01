@@ -57,7 +57,7 @@ export function createUI(refs) {
   }
 
   function refreshStatus() {
-    setStatus(`Model: ${profileSummary(profile)} — the crew runs in your browser; the key is yours and never leaves it except to your provider.`);
+    setStatus(`Model: ${profileSummary(profile)}. The crew runs in your browser; the key is yours and never leaves it except to your provider.`);
   }
 
   function addMessage(role, html) {
@@ -151,7 +151,7 @@ export function createUI(refs) {
     const wrap = el("div", "settings");
     wrap.innerHTML = isWebLLM
       ? `<h3>Model settings</h3>
-      <p><strong>In-browser model (default).</strong> No key needed — the model runs on your
+      <p><strong>In-browser model (default).</strong> No key needed. The model runs on your
       GPU in this browser (WebGPU). First use downloads the model once (~5 GB) and the browser
       caches it for later. Your messages never leave this browser on this setting.</p>`
       : `<h3>Model settings</h3>
@@ -237,10 +237,10 @@ export function createUI(refs) {
     if (s) {
       s.textContent = r.progress >= 1
         ? `Model ready: ${r.text}`
-        : `Model loading — ${Math.round(r.progress * 100)}% · ${r.text}`;
+        : `Model loading: ${Math.round(r.progress * 100)}%, ${r.text}`;
     }
     if (r.progress < 1) {
-      setStatus(`Model: ${profileSummary(profile)} — downloading the in-browser model (${Math.round(r.progress * 100)}%)…`);
+      setStatus(`Model: ${profileSummary(profile)}. Downloading the in-browser model (${Math.round(r.progress * 100)}%)…`);
     } else {
       refreshStatus();
     }

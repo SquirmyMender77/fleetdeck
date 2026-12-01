@@ -26,9 +26,9 @@ async function loadNetwork() {
 }
 
 const SAMPLE_QUERIES = [
-  "The media volume is 90% full — what drive should I add?",
+  "The media volume is 90% full. What drive should I add?",
   "What is the cheapest 16 TB drive in the catalog?",
-  "I need more RAM for the fleet — what fits?",
+  "I need more RAM for the fleet. What fits?",
 ];
 
 function renderChips() {
@@ -101,7 +101,7 @@ $("settings-close").addEventListener("click", closeSettings);
 renderChips();
 loadNetwork()
   .then(() => {
-    ui.addAgentMessage("Hi — I'm the Fleetdeck Parts advisor. Ask me about drives, RAM, or cases for the fleet.");
+    ui.addAgentMessage("Ask me about drives, RAM, or cases for the fleet. I match the need to the catalog and the fleet's real disk numbers.");
     ui.addTrace("Network loaded: parts (1 agent).", "info");
   })
   .catch((e) => {

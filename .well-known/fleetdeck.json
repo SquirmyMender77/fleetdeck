@@ -1,1 +1,1 @@
-{"description":"Fleetdeck — an open agentic website. Agent networks and capabilities are listed in agent-manifest.json.","networks":["fleet","parts"],"protocol":"fleetdeck-link/v1","site":"Fleetdeck","version":1}
+{"description":"Fleetdeck, an open agentic website. Agent networks and capabilities are listed in agent-manifest.json.","networks":["fleet","parts"],"protocol":"fleetdeck-link/v1","site":"Fleetdeck","version":1}

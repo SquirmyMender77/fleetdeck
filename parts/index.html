@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fleetdeck Parts — hardware advisor</title>
-<meta name="description" content="Fleetdeck Parts recommends drives, RAM, and cases for a home server fleet, from a small catalog and the fleet's real disk state. Prices are catalog prices — never invented.">
+<title>Fleetdeck Parts: hardware advisor</title>
+<meta name="description" content="Fleetdeck Parts recommends drives, RAM, and cases for a home server fleet, from a small catalog and the fleet's real disk state. Prices are catalog prices, never invented.">
 <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
@@ -22,11 +22,11 @@
 <main>
   <section class="intro">
     <p><strong>Parts advisor.</strong> Ask about drives, RAM, or cases. Recommendations come
-    from a small catalog and the fleet's real disk state — prices are catalog prices,
+    from a small catalog and the fleet's real disk state. Prices are catalog prices,
     never invented. This is the <code>parts</code> network from the Fleetdeck manifest,
     and the fleet crew calls it when you ask about hardware.</p>
     <p class="fine">Network <a href="../parts.network.json">parts.network.json</a>,
-    manifest <a href="../agent-manifest.json">agent-manifest.json</a>. Your key is yours —
+    manifest <a href="../agent-manifest.json">agent-manifest.json</a>. Your key is yours,
     sent only to the provider you pick.</p>
   </section>
 
@@ -35,19 +35,19 @@
     <div class="chat-log" id="chat-log" aria-live="polite"></div>
     <div class="chips" id="sample-chips"></div>
     <form id="chat-form" class="chat-form">
-      <input id="chat-input" type="text" placeholder="e.g. The media volume is 90% full — what drive should I add?" autocomplete="off" aria-label="Message the parts advisor">
+      <input id="chat-input" type="text" placeholder="e.g. The media volume is 90% full. What drive should I add?" autocomplete="off" aria-label="Message the parts advisor">
       <button class="btn btn-primary" type="submit" id="send-btn">Send</button>
     </form>
     <p class="status-line" id="status-line"></p>
     <details class="trace">
-      <summary>Work log — what the advisor did, step by step</summary>
+      <summary>Work log: what the advisor did, step by step</summary>
       <div class="trace-log" id="trace-log"></div>
     </details>
   </section>
 </main>
 
 <footer>
-  <p>Fleetdeck Parts — built by Preston Dahl for the Cognizant Open Agentic Web Challenge.
+  <p>Fleetdeck Parts, built by Preston Dahl for the Cognizant Open Agentic Web Challenge.
   Prices are catalog prices for this demo, not live store prices.</p>
 </footer>
 

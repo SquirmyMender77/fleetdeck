@@ -60,7 +60,7 @@ function renderFleet() {
     wrap.appendChild(tr);
   }
   const open = fleet.state.incidents.filter((i) => i.status !== "resolved").length;
-  $("fleet-summary").textContent = `${healthy} healthy · ${degraded} degraded · ${down} down · ${open} open incident${open === 1 ? "" : "s"}`;
+  $("fleet-summary").textContent = `${healthy} healthy, ${degraded} degraded, ${down} down, ${open} open incident${open === 1 ? "" : "s"}`;
   const setStat = (id, value) => {
     const cell = document.getElementById(id);
     if (cell) cell.querySelector(".stat-num").textContent = value;
@@ -107,7 +107,7 @@ function startTicking() {
 const SAMPLE_QUERIES = [
   "What's the health of the fleet right now?",
   "Why is Prowlarr degraded, and what should I do?",
-  "The media volume is almost full — what drive should I add?",
+  "The media volume is almost full. What drive should I add?",
   "How do backups work here?",
 ];
 
@@ -195,7 +195,7 @@ renderChips();
 startTicking();
 loadNetwork()
   .then(() => {
-    ui.addAgentMessage("Hi — I'm Steward. I keep the fleet's front desk: I take your message, hand it to the right helper, and report back exactly what they found. No key needed — I run in your browser. Ask about the fleet, or tell me to do something.");
+    ui.addAgentMessage("I take your message, hand it to the right helper, and report back exactly what they found. No key needed: I run in your browser. Ask about the fleet, or tell me to do something.");
     ui.addTrace("Network loaded: fleet (5 agents) + parts peer.", "info");
     // Warm up the in-browser model in the background so the first question
     // answers fast. Best-effort: if WebGPU is missing or the download fails,

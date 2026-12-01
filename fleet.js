@@ -22,13 +22,13 @@ const SERVICE_DEFS = [
 
 const RUNBOOK = {
   jellyfin: "Jellyfin serves your media library. If playback stalls, check that the transcode cache has free space and that the GPU is not busy with another job. A restart clears a stuck transcode session.",
-  prowlarr: "Prowlarr talks to indexers through FlareSolverr. If searches fail with 500s, check FlareSolverr first — it shares a network with the VPN container, so a VPN restart can orphan it. Restarting FlareSolverr fixes that.",
+  prowlarr: "Prowlarr talks to indexers through FlareSolverr. If searches fail with 500s, check FlareSolverr first. It shares a network with the VPN container, so a VPN restart can orphan it. Restarting FlareSolverr fixes that.",
   pihole: "Pi-hole is the network DNS. If devices lose DNS, check that the Pi-hole container is up and that the router still points at it. A restart takes under a minute.",
   sonarr: "Sonarr watches for new episodes. If it stops grabbing, check its connection to Prowlarr and to qBittorrent. A restart re-syncs both.",
   radarr: "Radarr watches for new movies. If it stops grabbing, check its connection to Prowlarr and to qBittorrent. A restart re-syncs both.",
   qbittorrent: "qBittorrent handles downloads. If a download stalls at 0%, check the tracker connection and whether the VPN is up. A restart clears a stuck peer list.",
-  "uptime-kuma": "Uptime Kuma watches everything else. If it reports a service down, verify with the service's own status before acting — monitors can false-positive after a restart.",
-  ollama: "Ollama serves local models. If it stops answering, check that only one or two models are loaded — loading too many at once starves RAM and pushes inference to the CPU, which is very slow. Restarting Ollama clears the loaded models.",
+  "uptime-kuma": "Uptime Kuma watches everything else. If it reports a service down, verify with the service's own status before acting. Monitors can false-positive after a restart.",
+  ollama: "Ollama serves local models. If it stops answering, check that only one or two models are loaded. Loading too many at once starves RAM and pushes inference to the CPU, which is very slow. Restarting Ollama clears the loaded models.",
   backup: "Backups run weekly: the fleet is archived with 7z (AES-256, header encryption, 4 GB volumes) and verified before upload. A backup is only good if the verify step passed.",
   disk: "The media volume fills up over time. When it passes 90%, run a cleanup (cache prune) or add a drive. The parts advisor can recommend a drive for the volume.",
   general: "Fleet rule: diagnose from the service's own output before asserting a cause. One bulk status read beats ten small ones. Never re-send a fix that already failed twice without new evidence.",

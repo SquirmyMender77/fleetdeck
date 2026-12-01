@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fleetdeck — a home server fleet you can talk to</title>
-<meta name="description" content="Fleetdeck is a demo page for a home server fleet. Five helpers — Steward, Overseer, Sentinel, Patch, Doc — answer questions and run fixes through the page's own functions. No key needed: the crew runs in your browser.">
+<title>Fleetdeck: a home server fleet you can talk to</title>
+<meta name="description" content="Fleetdeck is a demo page for a home server fleet. Five helpers (Steward, Overseer, Sentinel, Patch, Doc) answer questions and run fixes through the page's own functions. No key needed: the crew runs in your browser.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,7 +21,7 @@
 
 <main>
   <section class="intro">
-    <p>This is a demo of a home server fleet — Jellyfin, Prowlarr, Pi-hole, Sonarr,
+    <p>This is a demo of a home server fleet: Jellyfin, Prowlarr, Pi-hole, Sonarr,
     Radarr, qBittorrent, Uptime Kuma, and Ollama. The services are simulated, but the
     crew's logic is real: Steward takes your message, hands it to the right helper,
     and reports back exactly what that helper found. <strong>No key needed:</strong>
@@ -30,10 +30,10 @@
   </section>
 
   <div class="status-strip" aria-label="Fleet status at a glance">
-    <div class="stat stat-good" id="stat-healthy"><div class="stat-num">–</div><div class="stat-label">healthy</div></div>
-    <div class="stat stat-warn" id="stat-degraded"><div class="stat-num">–</div><div class="stat-label">degraded</div></div>
-    <div class="stat stat-bad" id="stat-down"><div class="stat-num">–</div><div class="stat-label">down</div></div>
-    <div class="stat" id="stat-incidents"><div class="stat-num">–</div><div class="stat-label">open incidents</div></div>
+    <div class="stat stat-good" id="stat-healthy"><div class="stat-num"></div><div class="stat-label">healthy</div></div>
+    <div class="stat stat-warn" id="stat-degraded"><div class="stat-num"></div><div class="stat-label">degraded</div></div>
+    <div class="stat stat-bad" id="stat-down"><div class="stat-num"></div><div class="stat-label">down</div></div>
+    <div class="stat" id="stat-incidents"><div class="stat-num"></div><div class="stat-label">open incidents</div></div>
   </div>
 
   <section class="deck" aria-label="Services">
@@ -62,18 +62,18 @@
 
   <section class="assistant" aria-label="Ask the crew">
     <h2>Ask the crew</h2>
-    <p class="fine">Steward takes your message and hands it to the right helper — Overseer
+    <p class="fine">Steward takes your message and hands it to the right helper. Overseer
     diagnoses, Sentinel reports what's unhealthy, Patch fixes, Doc explains. For hardware,
     Steward asks the <a href="parts/">parts advisor</a>.</p>
     <div class="chat-log" id="chat-log" aria-live="polite"></div>
     <div class="chips" id="sample-chips"></div>
     <form id="chat-form" class="chat-form">
-      <input id="chat-input" type="text" placeholder="Ask about the fleet — e.g. what's unhealthy right now?" autocomplete="off" aria-label="Message the crew">
+      <input id="chat-input" type="text" placeholder="Ask about the fleet, e.g. what's unhealthy right now?" autocomplete="off" aria-label="Message the crew">
       <button class="btn btn-primary" type="submit" id="send-btn">Send</button>
     </form>
     <p class="status-line" id="status-line"></p>
     <details class="trace" id="trace-details">
-      <summary>Work log — what the crew did, step by step</summary>
+      <summary>Work log: what the crew did, step by step</summary>
       <div class="trace-log" id="trace-log"></div>
     </details>
   </section>
@@ -86,7 +86,7 @@
       Patch fixes, Doc explains. For hardware, Steward asks the parts advisor on the
       <a href="parts/">/parts</a> page.</li>
       <li><strong>The helpers read the fleet through this page's own functions.</strong>
-      Restart, acknowledge, and cleanup ask you to confirm first — the page, not the
+      Restart, acknowledge, and cleanup ask you to confirm first. The page, not the
       model, owns that step. <a href="site-actions.js">site-actions.js</a> lists the
       reads (fleet state, service status, incidents, runbook, backups) and the writes.</li>
       <li><strong>The network is public JSON.</strong> <a href="fleet.network.json">fleet.network.json</a>
@@ -95,7 +95,7 @@
       Any conforming runtime can load them. The runtime that runs them here,
       <a href="runtime/engine.js">runtime/engine.js</a>, is plain JavaScript in your browser.</li>
       <li><strong>Your key is yours.</strong> The default in-browser model (WebLLM,
-      Hermes-3 8B) needs no key — it downloads once from Hugging Face (~5 GB) and the
+      Hermes-3 8B) needs no key. It downloads once from Hugging Face (~5 GB) and the
       browser caches it. If you pick a hosted provider in Model settings, the key stays
       in this browser and goes only to that provider.</li>
       <li><strong>What it can't do.</strong> This page can't take payment, order real
@@ -106,7 +106,7 @@
 </main>
 
 <footer>
-  <p>Fleetdeck — built by Preston Dahl for the Cognizant Open Agentic Web Challenge.
+  <p>Fleetdeck, built by Preston Dahl for the Cognizant Open Agentic Web Challenge.
   The fleet is a demo; the helpers, the network files, and the runtime are real.
   With the in-browser model, nothing leaves your browser.</p>
 </footer>

@@ -53,8 +53,8 @@ export function profileSummary(profile) {
   const preset = PROVIDER_PRESETS.find((p) => p.id === profile.providerId);
   const label = preset ? preset.label : "Custom";
   if (profile.providerId === "webllm") {
-    return `${label} · ${profile.model || "(no model)"} · no key needed — runs in this browser`;
+    return `${label}, ${profile.model || "(no model)"}, no key needed, runs in this browser`;
   }
   const keyState = profile.apiKey ? "key saved" : "no key";
-  return `${label} · ${profile.model || "(no model)"} · ${keyState}`;
+  return `${label}, ${profile.model || "(no model)"}, ${keyState}`;
 }
