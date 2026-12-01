@@ -5,13 +5,14 @@
 // except the selected router.
 
 import { PROVIDER_PRESETS } from "./llm.js";
+import { DEFAULT_WEBLLM_MODEL } from "./webllm.js";
 
 const STORAGE_KEY = "fleetdeck-llm-profile-v1";
 
 export const DEFAULT_PROFILE = {
-  providerId: "openrouter",
-  providerUrl: "https://openrouter.ai/api/v1",
-  model: "google/gemma-4-31b-it:free",
+  providerId: "webllm",
+  providerUrl: "",
+  model: DEFAULT_WEBLLM_MODEL,
   apiKey: "",
 };
 
@@ -51,6 +52,9 @@ export function applyPreset(profile, presetId) {
 export function profileSummary(profile) {
   const preset = PROVIDER_PRESETS.find((p) => p.id === profile.providerId);
   const label = preset ? preset.label : "Custom";
+  if (profile.providerId === "webllm") {
+    return `${label} · ${profile.model || "(no model)"} · no key needed — runs in this browser`;
+  }
   const keyState = profile.apiKey ? "key saved" : "no key";
   return `${label} · ${profile.model || "(no model)"} · ${keyState}`;
 }

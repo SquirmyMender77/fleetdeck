@@ -6,6 +6,7 @@
 
 import { loadProfile, saveProfile, clearProfile, applyPreset, profileSummary } from "./settings.js";
 import { PROVIDER_PRESETS } from "./llm.js";
+import { WEBLLM_MODELS, webgpuAvailable, onWebLLMProgress } from "./webllm.js";
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -140,11 +141,20 @@ export function createUI(refs) {
   }
 
   // Settings panel: provider preset, provider URL, model, key. Save/clear.
+  // The WebLLM (in-browser) provider needs no key and no URL: it shows a
+  // model picker and a load-status line instead. The panel rebuilds when the
+  // preset changes so the fields always match the provider.
   function buildSettingsPanel(container) {
     container.innerHTML = "";
     const p = profile;
+    const isWebLLM = p.providerId === "webllm";
     const wrap = el("div", "settings");
-    wrap.innerHTML = `<h3>AI model settings</h3>
+    wrap.innerHTML = isWebLLM
+      ? `<h3>Model settings</h3>
+      <p><strong>In-browser model (default).</strong> No key needed — the model runs on your
+      GPU in this browser (WebGPU). First use downloads the model once (~5 GB) and the browser
+      caches it for later. Your messages never leave this browser on this setting.</p>`
+      : `<h3>Model settings</h3>
       <p>Your key stays in this browser and is sent only to the provider you pick. The site host never pays for and never sees it.</p>`;
     const mkField = (label, input) => {
       const l = el("label", "field");
@@ -159,42 +169,82 @@ export function createUI(refs) {
       if (pr.id === p.providerId) o.selected = true;
       preset.appendChild(o);
     }
-    const url = document.createElement("input");
-    url.type = "text"; url.value = p.providerUrl; url.placeholder = "https://openrouter.ai/api/v1";
-    const model = document.createElement("input");
-    model.type = "text"; model.value = p.model; model.placeholder = "google/gemma-4-31b-it:free";
-    const key = document.createElement("input");
-    key.type = "password"; key.value = p.apiKey; key.placeholder = "Paste your provider key";
-    key.autocomplete = "off";
     preset.addEventListener("change", () => {
       profile = applyPreset(profile, preset.value);
-      url.value = profile.providerUrl;
-      model.value = profile.model;
+      saveProfile(profile);
+      refreshStatus();
+      buildSettingsPanel(container);
     });
     wrap.appendChild(mkField("Provider", preset));
-    wrap.appendChild(mkField("Provider URL", url));
-    wrap.appendChild(mkField("Model", model));
-    wrap.appendChild(mkField("API key", key));
+    let url = null, model = null, key = null;
+    if (isWebLLM) {
+      const status = el("p", "fine");
+      status.id = "webllm-status";
+      status.textContent = webgpuAvailable()
+        ? "WebGPU is available in this browser. The model loads on first chat (or in the background)."
+        : "WebGPU is not available in this browser, so the in-browser model cannot run here. Pick OpenRouter (free key) or Ollama below.";
+      wrap.appendChild(status);
+      model = document.createElement("select");
+      for (const m of WEBLLM_MODELS) {
+        const o = document.createElement("option");
+        o.value = m.id; o.textContent = m.label;
+        if (m.id === p.model) o.selected = true;
+        model.appendChild(o);
+      }
+      wrap.appendChild(mkField("In-browser model", model));
+    } else {
+      url = document.createElement("input");
+      url.type = "text"; url.value = p.providerUrl; url.placeholder = "https://openrouter.ai/api/v1";
+      model = document.createElement("input");
+      model.type = "text"; model.value = p.model; model.placeholder = "google/gemma-4-31b-it:free";
+      key = document.createElement("input");
+      key.type = "password"; key.value = p.apiKey; key.placeholder = "Paste your provider key";
+      key.autocomplete = "off";
+      wrap.appendChild(mkField("Provider URL", url));
+      wrap.appendChild(mkField("Model", model));
+      wrap.appendChild(mkField("API key", key));
+    }
     const row = el("div", "modal-actions");
     const save = el("button", "btn btn-primary", "Save and start");
     const del = el("button", "btn", "Delete saved setup");
     save.addEventListener("click", () => {
-      profile = { providerId: preset.value, providerUrl: url.value.trim(), model: model.value.trim(), apiKey: key.value.trim() };
+      if (isWebLLM) {
+        profile = { providerId: "webllm", providerUrl: "", model: model.value, apiKey: "" };
+      } else {
+        profile = { providerId: preset.value, providerUrl: url.value.trim(), model: model.value.trim(), apiKey: key.value.trim() };
+      }
       saveProfile(profile);
       refreshStatus();
       addTrace(`Settings saved: ${profileSummary(profile)}`, "info");
     });
     del.addEventListener("click", () => {
       profile = clearProfile();
-      key.value = ""; url.value = profile.providerUrl; model.value = profile.model; preset.value = profile.providerId;
+      saveProfile(profile);
       refreshStatus();
       addTrace("Saved setup deleted.", "info");
+      buildSettingsPanel(container);
     });
     row.appendChild(del);
     row.appendChild(save);
     wrap.appendChild(row);
     container.appendChild(wrap);
   }
+
+  // WebLLM load progress: keep the status line and the settings status (when
+  // the panel is open) honest while the model downloads / loads.
+  onWebLLMProgress((r) => {
+    const s = document.getElementById("webllm-status");
+    if (s) {
+      s.textContent = r.progress >= 1
+        ? `Model ready: ${r.text}`
+        : `Model loading — ${Math.round(r.progress * 100)}% · ${r.text}`;
+    }
+    if (r.progress < 1) {
+      setStatus(`Model: ${profileSummary(profile)} — downloading the in-browser model (${Math.round(r.progress * 100)}%)…`);
+    } else {
+      refreshStatus();
+    }
+  });
 
   refreshStatus();
 

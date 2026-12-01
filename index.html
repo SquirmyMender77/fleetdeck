@@ -3,40 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fleetdeck — an agentic home-lab operations deck</title>
-<meta name="description" content="Talk to a crew of five agents that run a home server fleet. An open agentic website: the network is public JSON, the runtime runs in your browser, and your key is yours.">
+<title>Fleetdeck — a home server fleet you can talk to</title>
+<meta name="description" content="Fleetdeck is a demo page for a home server fleet. Five helpers — Steward, Overseer, Sentinel, Patch, Doc — answer questions and run fixes through the page's own functions. No key needed: the crew runs in your browser.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark">▣</span>
-    <div>
-      <h1>Fleetdeck</h1>
-      <p class="tagline">An agentic home-lab operations deck</p>
-    </div>
+    <h1>Fleetdeck</h1>
+    <p class="tagline">Eight services, five helpers, one page.</p>
   </div>
   <div class="topbar-right">
     <span class="pill" id="fleet-summary">Loading fleet…</span>
-    <button class="btn" id="settings-btn" type="button">⚙ AI model settings</button>
+    <button class="btn" id="settings-btn" type="button">Model settings</button>
   </div>
 </header>
 
 <main>
   <section class="intro">
-    <p><strong>Demo fleet — simulated services, real logic.</strong> The services below are a live
-    demo fleet: their state is real page state that ticks and changes, and the crew reads it
-    and acts on it through the site's own functions. Nothing here pretends to be a production
-    system. Ask the crew about the fleet — or tell it to do something.</p>
-    <p class="fine">This is an open agentic website. The agent network is public JSON
-    (<a href="agent-manifest.json">agent-manifest.json</a>, <a href="fleet.network.json">fleet.network.json</a>),
-    the runtime runs in your browser, and your model key is yours — it is sent only to the
-    provider you pick. <a href="#how-it-works">How it works</a></p>
+    <p>This is a demo of a home server fleet — Jellyfin, Prowlarr, Pi-hole, Sonarr,
+    Radarr, qBittorrent, Uptime Kuma, and Ollama. The services are simulated, but the
+    crew's logic is real: Steward takes your message, hands it to the right helper,
+    and reports back exactly what that helper found. <strong>No key needed:</strong>
+    the crew runs in your browser on an in-browser model, and nothing you type
+    leaves this browser on that setting.</p>
   </section>
 
-  <section class="deck" aria-label="Fleet status">
+  <div class="status-strip" aria-label="Fleet status at a glance">
+    <div class="stat stat-good" id="stat-healthy"><div class="stat-num">–</div><div class="stat-label">healthy</div></div>
+    <div class="stat stat-warn" id="stat-degraded"><div class="stat-num">–</div><div class="stat-label">degraded</div></div>
+    <div class="stat stat-bad" id="stat-down"><div class="stat-num">–</div><div class="stat-label">down</div></div>
+    <div class="stat" id="stat-incidents"><div class="stat-num">–</div><div class="stat-label">open incidents</div></div>
+  </div>
+
+  <section class="deck" aria-label="Services">
     <h2>Services</h2>
-    <div class="services" id="services"></div>
+    <div class="table-wrap">
+    <table class="services-table">
+      <thead>
+        <tr><th>Status</th><th>Service</th><th class="num">CPU</th><th class="num">Mem</th><th class="num">Disk</th><th class="num">Uptime</th><th class="num">Ver</th><th class="num">Port</th></tr>
+      </thead>
+      <tbody id="services"></tbody>
+    </table>
+    </div>
   </section>
 
   <section class="panels">
@@ -53,8 +62,9 @@
 
   <section class="assistant" aria-label="Ask the crew">
     <h2>Ask the crew</h2>
-    <p class="fine">Steward dispatches; Overseer diagnoses; Sentinel watches; Patch fixes; Doc explains.
-    For hardware, Steward asks the <a href="parts/">parts advisor</a> peer network.</p>
+    <p class="fine">Steward takes your message and hands it to the right helper — Overseer
+    diagnoses, Sentinel reports what's unhealthy, Patch fixes, Doc explains. For hardware,
+    Steward asks the <a href="parts/">parts advisor</a>.</p>
     <div class="chat-log" id="chat-log" aria-live="polite"></div>
     <div class="chips" id="sample-chips"></div>
     <form id="chat-form" class="chat-form">
@@ -62,8 +72,8 @@
       <button class="btn btn-primary" type="submit" id="send-btn">Send</button>
     </form>
     <p class="status-line" id="status-line"></p>
-    <details class="trace">
-      <summary>Execution trace — see the crew work</summary>
+    <details class="trace" id="trace-details">
+      <summary>Work log — what the crew did, step by step</summary>
       <div class="trace-log" id="trace-log"></div>
     </details>
   </section>
@@ -71,31 +81,34 @@
   <section class="how" id="how-it-works">
     <h2>How it works</h2>
     <ul>
-      <li><strong>The network is data, not code.</strong> <a href="fleet.network.json">fleet.network.json</a>
-      describes five agents (Steward, Overseer, Sentinel, Patch, Doc) in the Neuro SAN data model — names,
-      instructions, and what each may call. Each agent carries an Identity / Method / Rules / Metrics / Style
-      anatomy in its instructions.</li>
-      <li><strong>The browser runs it.</strong> <a href="runtime/engine.js">runtime/engine.js</a> validates the
-      network, runs the agent loop, and dispatches tool calls — in your browser, with no server-side agent code.</li>
-      <li><strong>Agents act through the site's own functions.</strong> <a href="site-actions.js">site-actions.js</a>
-      registers reads (fleet state, service status, incidents, runbook, backups) and writes (restart, acknowledge,
-      cleanup). Writes open a confirmation dialog first — the runtime, not the model, owns confirmation.</li>
-      <li><strong>Your key is yours.</strong> Pick a provider in ⚙ AI model settings. The key stays in this browser
-      and is sent only to that provider. The site host never pays for and never sees it.</li>
-      <li><strong>Networks call networks.</strong> The fleet crew can ask the
-      <a href="parts/">parts advisor</a> peer network (published at <code>/parts</code>) about hardware. Your
-      browser asks you first, the peer runs on your key, and your key never reaches the peer site.</li>
-      <li><strong>Other sites can call this one.</strong> The manifest and network files are public and CORS-enabled;
-      any conforming runtime can load the <code>fleet</code> network and run it.</li>
+      <li><strong>Five helpers, each with a job.</strong> Steward takes your message and
+      hands it to the right one: Overseer diagnoses, Sentinel reports what's unhealthy,
+      Patch fixes, Doc explains. For hardware, Steward asks the parts advisor on the
+      <a href="parts/">/parts</a> page.</li>
+      <li><strong>The helpers read the fleet through this page's own functions.</strong>
+      Restart, acknowledge, and cleanup ask you to confirm first — the page, not the
+      model, owns that step. <a href="site-actions.js">site-actions.js</a> lists the
+      reads (fleet state, service status, incidents, runbook, backups) and the writes.</li>
+      <li><strong>The network is public JSON.</strong> <a href="fleet.network.json">fleet.network.json</a>
+      lists the five helpers, their instructions, and what each can call;
+      <a href="agent-manifest.json">agent-manifest.json</a> lists both networks.
+      Any conforming runtime can load them. The runtime that runs them here,
+      <a href="runtime/engine.js">runtime/engine.js</a>, is plain JavaScript in your browser.</li>
+      <li><strong>Your key is yours.</strong> The default in-browser model (WebLLM,
+      Hermes-3 8B) needs no key — it downloads once from Hugging Face (~5 GB) and the
+      browser caches it. If you pick a hosted provider in Model settings, the key stays
+      in this browser and goes only to that provider.</li>
+      <li><strong>What it can't do.</strong> This page can't take payment, order real
+      hardware, or touch a real server. The fleet here is a demo; the helpers, the
+      network files, and the runtime are real.</li>
     </ul>
   </section>
 </main>
 
 <footer>
-  <p>Fleetdeck — an entry for the Cognizant Open Agentic Web Challenge. Built by Preston Dahl.
-  The demo fleet is simulated; the agent logic, the network files, and the runtime are real.
-  No data leaves your browser except your messages and the page data the assistant reads,
-  sent to the LLM provider you pick.</p>
+  <p>Fleetdeck — built by Preston Dahl for the Cognizant Open Agentic Web Challenge.
+  The fleet is a demo; the helpers, the network files, and the runtime are real.
+  With the in-browser model, nothing leaves your browser.</p>
 </footer>
 
 <div class="settings-drawer" id="settings-drawer" hidden>

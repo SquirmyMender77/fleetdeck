@@ -2,8 +2,15 @@
 // The browser calls the provider directly (BYOK). The key is attached only to
 // model requests sent to the selected router. It never goes in a URL, a
 // manifest, a prompt, an action argument, a trace, or a peer-site request.
+//
+// The WebLLM (in-browser) preset's model is the single source of truth in
+// webllm.js — it must stay a tool-calling model, or the crew cannot answer
+// from real tool data. See the note at the top of webllm.js.
+
+import { DEFAULT_WEBLLM_MODEL } from "./webllm.js";
 
 export const PROVIDER_PRESETS = [
+  { id: "webllm", label: "In-browser (WebLLM — no key needed)", baseUrl: "", model: DEFAULT_WEBLLM_MODEL },
   { id: "openrouter", label: "OpenRouter (free model)", baseUrl: "https://openrouter.ai/api/v1", model: "google/gemma-4-31b-it:free" },
   { id: "otari", label: "Otari", baseUrl: "https://api.otari.ai/api/v1", model: "alibaba/qwen3.8-flash" },
   { id: "openai", label: "OpenAI", baseUrl: "https://api.openai.com/v1", model: "gpt-4.1-mini" },

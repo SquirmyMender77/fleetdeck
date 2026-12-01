@@ -6,7 +6,8 @@ import { loadFleetOrCreate, tick, saveFleet } from "./fleet.js";
 import { ACTIONS, findAction, validateArgs } from "./site-actions.js";
 import { runNetwork } from "./runtime/engine.js";
 import { createUI } from "./runtime/ui.js";
-import { chatCompletion } from "./runtime/llm.js";
+import { chatFnForProfile, needsApiKey, isWebLLMProfile } from "./runtime/router.js";
+import { ensureWebLLMModel, webgpuAvailable } from "./runtime/webllm.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,10 +37,6 @@ async function loadNetwork() {
 
 // ---- Deck rendering ----
 
-function statusDot(status) {
-  return status === "healthy" ? "●" : status === "degraded" ? "◐" : "○";
-}
-
 function renderFleet() {
   const wrap = $("services");
   wrap.innerHTML = "";
@@ -48,23 +45,30 @@ function renderFleet() {
     if (s.status === "healthy") healthy++;
     else if (s.status === "degraded") degraded++;
     else down++;
-    const card = document.createElement("article");
-    card.className = `service service-${s.status}`;
-    card.innerHTML = `
-      <h3><span class="dot" aria-hidden="true">${statusDot(s.status)}</span> ${s.name}</h3>
-      <p class="kind">${s.kind} · v${s.version} · :${s.port}</p>
-      <dl>
-        <div><dt>Status</dt><dd>${s.status}</dd></div>
-        <div><dt>CPU</dt><dd>${s.cpu}%</dd></div>
-        <div><dt>Memory</dt><dd>${s.memPct}%</dd></div>
-        <div><dt>Disk</dt><dd>${s.diskUsedPct}%</dd></div>
-        <div><dt>Uptime</dt><dd>${Math.round(s.uptimeHrs)}h</dd></div>
-      </dl>
-      <div class="bar" role="img" aria-label="Disk ${s.diskUsedPct}% used"><span style="width:${s.diskUsedPct}%"></span></div>`;
-    wrap.appendChild(card);
+    const tr = document.createElement("tr");
+    tr.className = `row-${s.status}`;
+    const diskHot = s.diskUsedPct >= 90;
+    tr.innerHTML = `
+      <td><span class="status-pill status-${s.status}">${s.status.toUpperCase()}</span></td>
+      <td><span class="svc-name">${s.name}</span><br><span class="svc-kind">${s.kind}</span></td>
+      <td class="num">${s.cpu}%</td>
+      <td class="num">${s.memPct}%</td>
+      <td class="num"><div class="bar${diskHot ? " bar-hot" : ""}" role="img" aria-label="Disk ${s.diskUsedPct}% used"><span style="width:${s.diskUsedPct}%"></span></div>${s.diskUsedPct}%</td>
+      <td class="num">${Math.round(s.uptimeHrs)}h</td>
+      <td class="num">v${s.version}</td>
+      <td class="num">:${s.port}</td>`;
+    wrap.appendChild(tr);
   }
   const open = fleet.state.incidents.filter((i) => i.status !== "resolved").length;
   $("fleet-summary").textContent = `${healthy} healthy · ${degraded} degraded · ${down} down · ${open} open incident${open === 1 ? "" : "s"}`;
+  const setStat = (id, value) => {
+    const cell = document.getElementById(id);
+    if (cell) cell.querySelector(".stat-num").textContent = value;
+  };
+  setStat("stat-healthy", healthy);
+  setStat("stat-degraded", degraded);
+  setStat("stat-down", down);
+  setStat("stat-incidents", open);
 
   const incList = $("incidents");
   incList.innerHTML = "";
@@ -127,8 +131,10 @@ async function ask(text) {
     return;
   }
   const profile = ui.profile;
-  if (!profile.apiKey) {
-    ui.addErrorMessage("No API key set. Open ⚙ AI model settings, pick a provider, and paste a key (OpenRouter has a free model). Your key stays in this browser.");
+  // The in-browser (WebLLM) provider needs no key; every other provider is
+  // BYOK and needs one before the crew can answer.
+  if (needsApiKey(profile) && !profile.apiKey) {
+    ui.addErrorMessage("No API key set. Open Model settings, pick a provider, and paste a key (OpenRouter has a free model). Your key stays in this browser.");
     openSettings();
     return;
   }
@@ -136,10 +142,14 @@ async function ask(text) {
   $("send-btn").disabled = true;
   ui.addUserMessage(q);
   ui.clearTrace();
+  // Show the execution trace while the crew works — the tool calls are the
+  // point of the demo, and a first-time visitor should see them live.
+  const traceDetails = $("trace-details");
+  if (traceDetails) traceDetails.open = true;
   try {
     const answer = await runNetwork(network, "steward", q, {
       llm: { baseUrl: profile.providerUrl, apiKey: profile.apiKey, model: profile.model },
-      chatFn: chatCompletion,
+      chatFn: chatFnForProfile(profile),
       fleet,
       actionRegistry: { findAction, validateArgs, actions: ACTIONS },
       ui,
@@ -185,8 +195,21 @@ renderChips();
 startTicking();
 loadNetwork()
   .then(() => {
-    ui.addAgentMessage("Hi — I'm Steward, front of the Fleetdeck crew. Ask me about the fleet, or tell me to do something. Try one of the sample questions below.");
+    ui.addAgentMessage("Hi — I'm Steward. I keep the fleet's front desk: I take your message, hand it to the right helper, and report back exactly what they found. No key needed — I run in your browser. Ask about the fleet, or tell me to do something.");
     ui.addTrace("Network loaded: fleet (5 agents) + parts peer.", "info");
+    // Warm up the in-browser model in the background so the first question
+    // answers fast. Best-effort: if WebGPU is missing or the download fails,
+    // the status line says so and asking will surface the same error.
+    if (isWebLLMProfile(ui.profile)) {
+      if (webgpuAvailable()) {
+        ui.addTrace("Warming up the in-browser model in the background (first download ~5 GB, cached after).", "info");
+        ensureWebLLMModel(ui.profile.model).catch((e) => {
+          ui.addTrace(`In-browser model could not warm up: ${e.message}`, "warn");
+        });
+      } else {
+        ui.addTrace("WebGPU is not available in this browser, so the in-browser model cannot run here. Pick OpenRouter (free key) or Ollama in Model settings.", "warn");
+      }
+    }
   })
   .catch((e) => {
     ui.addErrorMessage(`Could not load the agent network: ${e.message}`);
