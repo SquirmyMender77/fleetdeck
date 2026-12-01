@@ -1,0 +1,1 @@
+{"description":"Fleetdeck agent networks: fleet (home-lab operations crew) and parts (hardware advisor).","front_man":"steward","manifest":"../agent-manifest.json","network":"fleet","protocol":"fleetdeck-link/v1","version":1}

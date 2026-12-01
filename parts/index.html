@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleetdeck Parts — hardware advisor</title>
+<meta name="description" content="Fleetdeck Parts advisor: recommends drives, RAM and cases for a home server fleet, grounded in a small catalog and the fleet's real disk state.">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">▣</span>
+    <div>
+      <h1>Fleetdeck Parts</h1>
+      <p class="tagline">Hardware advisor for the fleet — a peer agent network</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a class="btn" href="../">← Back to the fleet</a>
+    <button class="btn" id="settings-btn" type="button">⚙ AI model settings</button>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p><strong>Parts advisor.</strong> Ask about drives, RAM, or cases. Recommendations come from a small
+    catalog and the fleet's real disk state — never invented prices. This is the <code>parts</code> agent
+    network from the Fleetdeck manifest, and the fleet crew calls it when you ask about hardware.</p>
+    <p class="fine">Open agentic website: network <a href="../parts.network.json">parts.network.json</a>,
+    manifest <a href="../agent-manifest.json">agent-manifest.json</a>. Your key is yours — sent only to
+    the provider you pick.</p>
+  </section>
+
+  <section class="assistant" aria-label="Ask the parts advisor">
+    <h2>Ask the parts advisor</h2>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chips" id="sample-chips"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" placeholder="e.g. The media volume is 90% full — what drive should I add?" autocomplete="off" aria-label="Message the parts advisor">
+      <button class="btn btn-primary" type="submit" id="send-btn">Send</button>
+    </form>
+    <p class="status-line" id="status-line"></p>
+    <details class="trace">
+      <summary>Execution trace — see the advisor work</summary>
+      <div class="trace-log" id="trace-log"></div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>Fleetdeck Parts — a peer network of Fleetdeck. Built by Preston Dahl for the Cognizant Open Agentic Web Challenge.
+  Prices are catalog prices for this demo, not live store prices.</p>
+</footer>
+
+<div class="settings-drawer" id="settings-drawer" hidden>
+  <div class="settings-panel" id="settings-panel"></div>
+  <button class="btn" id="settings-close" type="button">Close</button>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
